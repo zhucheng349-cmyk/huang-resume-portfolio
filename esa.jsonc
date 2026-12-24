@@ -1,0 +1,7 @@
+{
+  "name": "huang-resume-portfolio",
+  "assets": {
+    "directory": "./dist",
+    "notFoundStrategy": "singlePageApplication"
+  }
+}

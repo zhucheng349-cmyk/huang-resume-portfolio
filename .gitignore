@@ -1,0 +1,6 @@
+node_modules/
+data/resume-print.html
+data/resume-pdf-preview.png
+*.log
+.DS_Store
+Thumbs.db
