@@ -1,36 +1,50 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f4f7fc" id="metaThemeColor" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('site-theme');
+        var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
+        document.documentElement.dataset.theme = theme;
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (m) m.content = theme;
+        var tc = document.getElementById('metaThemeColor');
+        if (tc) tc.content = theme === 'dark' ? '#04060b' : '#f4f7fc';
+      } catch (e) {}
+    })();
+  </script>
   <title>黄祝城 · 个人简历与作品集</title>
-  <meta name="description" content="黄祝城个人简历与作品集：2年信息流广告剪辑经验，剪辑部门主管，熟练使用剪映、Premiere、After Effects、达芬奇、Photoshop 及 AI 工具工作流。" />
+  <meta name="description" content="黄祝城个人简历与作品集：2年信息流广告剪辑经验，1年多平台信息流投放操盘经验（日均消耗过万），剪辑部门主管，熟练使用剪映、Premiere、After Effects、达芬奇、Photoshop 及 AI 工具工作流。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles/main.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css?v=9" />
 </head>
 <body class="zerog-active">
-  <!-- Antigravity Background Canvas -->
+  <!-- Lightweight Antigravity Background Canvas -->
   <canvas id="gravityCanvas" class="gravity-canvas" aria-hidden="true"></canvas>
   <div class="ambient-nebula" aria-hidden="true"></div>
-  <div class="film-grain" aria-hidden="true"></div>
 
-  <!-- Clean Antigravity Launch Preloader -->
+  <!-- Crisp Fast Launch Preloader -->
   <div id="preloader" class="preloader" role="status" aria-label="页面加载中">
     <div class="preloader-core">
-      <svg class="preloader-gyro" viewBox="0 0 160 160" width="120" height="120" aria-hidden="true">
+      <svg class="preloader-gyro" viewBox="0 0 160 160" width="110" height="110" aria-hidden="true">
         <defs>
           <linearGradient id="gyroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#38E8FF" />
-            <stop offset="60%" stop-color="#8FA8FF" />
-            <stop offset="100%" stop-color="#F5B951" />
+            <stop offset="0%" stop-color="#0ea5e9" />
+            <stop offset="60%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#f59e0b" />
           </linearGradient>
         </defs>
-        <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(216,232,255,0.12)" stroke-width="1" stroke-dasharray="4 6" />
-        <ellipse class="gyro-ring gyro-ring-1" cx="80" cy="80" rx="56" ry="20" fill="none" stroke="url(#gyroGrad)" stroke-width="1.4" />
-        <ellipse class="gyro-ring gyro-ring-2" cx="80" cy="80" rx="56" ry="20" fill="none" stroke="rgba(56,232,255,0.42)" stroke-width="1" />
-        <circle cx="80" cy="80" r="4.5" fill="#38E8FF" />
+        <circle cx="80" cy="80" r="64" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.22" />
+        <ellipse class="gyro-ring gyro-ring-1" cx="80" cy="80" rx="54" ry="19" fill="none" stroke="url(#gyroGrad)" stroke-width="1.6" />
+        <ellipse class="gyro-ring gyro-ring-2" cx="80" cy="80" rx="54" ry="19" fill="none" stroke="url(#gyroGrad)" stroke-width="1.1" opacity="0.55" />
+        <circle cx="80" cy="80" r="4.5" fill="url(#gyroGrad)" />
       </svg>
       <div class="preloader-readout">
         <span class="preloader-name">黄祝城</span>
@@ -42,41 +56,53 @@
     </div>
   </div>
 
-  <!-- Floating Glass Header -->
+  <!-- Rock-Solid Fixed Header (Zero Width/Top Thrashing) -->
   <header id="orbitalHeader" class="orbital-header">
-    <div class="header-progress" id="scrollProgressBar" aria-hidden="true"></div>
-    <div class="header-inner">
-      <a href="#welcome" class="brand-mark" aria-label="返回顶部">
-        <span class="brand-glyph" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="22" height="22">
-            <circle cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.5" />
-            <ellipse cx="14" cy="14" rx="11.5" ry="4.4" transform="rotate(-28 14 14)" fill="none" stroke="#38E8FF" stroke-width="1.5" />
-            <circle cx="14" cy="14" r="2.4" fill="#F4F7FB" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>黄祝城</strong>
-          <i class="brand-sep" aria-hidden="true"></i>
-          <small>视频剪辑</small>
-        </span>
-      </a>
+    <div class="header-shell">
+      <div class="header-progress" id="scrollProgressBar" aria-hidden="true"></div>
+      <div class="header-inner">
+        <a href="#welcome" class="brand-mark" aria-label="返回顶部">
+          <span class="brand-glyph" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="20" height="20">
+              <circle cx="14" cy="14" r="10.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.45" />
+              <ellipse cx="14" cy="14" rx="11.2" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="var(--accent)" stroke-width="1.6" />
+              <circle cx="14" cy="14" r="2.4" fill="var(--accent)" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>黄祝城</strong>
+            <i class="brand-sep" aria-hidden="true"></i>
+            <small>视频剪辑</small>
+          </span>
+        </a>
 
-      <nav class="orbital-nav" aria-label="主导航">
-        <a href="#welcome" class="nav-link is-active" data-section="welcome">首页</a>
-        <a href="#resume" class="nav-link" data-section="resume">个人简历</a>
-        <a href="#portfolio" class="nav-link" data-section="portfolio">作品集</a>
-        <a href="#campaigns" class="nav-link" data-section="campaigns">投放战报</a>
-      </nav>
+        <nav class="orbital-nav" aria-label="主导航">
+          <a href="#welcome" class="nav-link is-active" data-section="welcome">首页</a>
+          <a href="#resume" class="nav-link" data-section="resume">个人简历</a>
+          <a href="#portfolio" class="nav-link" data-section="portfolio">作品集</a>
+          <a href="#campaigns" class="nav-link" data-section="campaigns">投放战报</a>
+        </nav>
 
-      <div class="header-actions">
-        <button type="button" id="motionToggleBtn" class="icon-pill-btn" title="切换悬浮动效">
-          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-            <circle cx="10" cy="10" r="6.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2" />
-            <circle cx="10" cy="10" r="2.1" fill="currentColor" />
-          </svg>
-          <span id="motionToggleLabel">悬浮动效</span>
-        </button>
-        <button type="button" id="contactBtn" class="cta-pill-btn">联系我</button>
+        <div class="header-actions">
+          <button type="button" id="themeToggleBtn" class="icon-pill-btn theme-btn" title="切换亮色 / 暗色主题" aria-label="切换亮色或暗色主题">
+            <svg class="icon-sun" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10 2.2v2.1M10 15.7v2.1M2.2 10h2.1M15.7 10h2.1M4.5 4.5l1.5 1.5M14 14l1.5 1.5M15.5 4.5 14 6M6 14l-1.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+              <path d="M15.8 12.6A6.4 6.4 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+            <span id="themeToggleLabel" class="btn-label-desktop">暗色</span>
+          </button>
+          <button type="button" id="motionToggleBtn" class="icon-pill-btn" title="切换悬浮动效" aria-label="切换悬浮动效">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2" />
+              <circle cx="10" cy="10" r="2.1" fill="currentColor" />
+            </svg>
+            <span id="motionToggleLabel" class="btn-label-desktop">悬浮动效</span>
+          </button>
+          <button type="button" id="contactBtn" class="cta-pill-btn">联系我</button>
+        </div>
       </div>
     </div>
   </header>
@@ -95,7 +121,7 @@
             </span>
           </div>
 
-          <div class="hero-title-lockup reveal-up" style="--delay: 0.12s">
+          <div class="hero-title-lockup reveal-up" style="--delay: 0.1s">
             <h1 class="hero-name">
               <span class="name-cn">黄祝城</span>
               <span class="hero-ornament" aria-hidden="true">
@@ -106,11 +132,11 @@
             </h1>
           </div>
 
-          <p class="hero-lead reveal-up" style="--delay: 0.2s">
+          <p class="hero-lead reveal-up" style="--delay: 0.16s">
             2 年信息流剪辑经验（曾任剪辑部门主管），兼具 <strong>1 年多平台信息流投放操盘经验</strong>，常态化达成<strong>日均消耗过万</strong>。长期深耕<strong>生活服务、游戏、优惠券推广</strong>类目，熟练使用剪映、Premiere、After Effects、达芬奇与 Photoshop，擅长以巨量 AD、巨量星图、小红书聚光、腾讯 ADQ 等平台投放数据反哺内容剪辑，并将 <strong>AI 工具工作流</strong> 落地提效。
           </p>
 
-          <div class="hero-cta-row reveal-up" style="--delay: 0.28s">
+          <div class="hero-cta-row reveal-up" style="--delay: 0.22s">
             <a href="#portfolio" class="btn-primary">
               <span>浏览作品集</span>
               <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
@@ -126,7 +152,7 @@
             </a>
           </div>
 
-          <div class="hero-telemetry-strip reveal-up" style="--delay: 0.34s">
+          <div class="hero-telemetry-strip reveal-up" style="--delay: 0.28s">
             <div class="telemetry-cell">
               <span class="telemetry-val">54</span>
               <span class="telemetry-key">精选视频作品</span>
@@ -150,7 +176,7 @@
         </div>
 
         <!-- Right: 3D Floating Antigravity Visual Stage -->
-        <div class="hero-stage reveal-up" style="--delay: 0.18s" id="heroStage">
+        <div class="hero-stage reveal-up" style="--delay: 0.14s" id="heroStage">
           <div class="orbital-rings-bg" aria-hidden="true">
             <div class="orbit-circle orbit-c1"></div>
             <div class="orbit-circle orbit-c2"></div>
@@ -158,7 +184,7 @@
           </div>
 
           <!-- Center Floating Video Preview Frame -->
-          <div class="hero-monitor float-card" data-depth="18">
+          <div class="hero-monitor float-card" data-depth="16">
             <div class="monitor-chrome">
               <span class="monitor-badge"><i class="live-dot"></i>作品预览</span>
               <span class="monitor-res" id="heroMonitorMeta">1080×1920 · 00:24</span>
@@ -182,7 +208,7 @@
           </div>
 
           <!-- Floating Card 1: Recent Position -->
-          <div class="sat-card sat-role float-card" data-depth="30">
+          <div class="sat-card sat-role float-card" data-depth="24">
             <div class="sat-head">
               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2" y="4.5" width="12" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 4.5V3.4A1.4 1.4 0 0 1 6.9 2h2.2a1.4 1.4 0 0 1 1.4 1.4v1.1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
               <span class="sat-label">最近任职</span>
@@ -193,7 +219,7 @@
           </div>
 
           <!-- Floating Card 2: AI Tools -->
-          <div class="sat-card sat-ai float-card" data-depth="24">
+          <div class="sat-card sat-ai float-card" data-depth="20">
             <div class="sat-head">
               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8 9.6 6 14 7.5 9.6 9 8 13.2 6.4 9 2 7.5 6.4 6Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
               <span class="sat-label">AI 工作流</span>
@@ -208,11 +234,11 @@
           </div>
 
           <!-- Floating Card 3: Core Strength -->
-          <div class="sat-card sat-gravity float-card" data-depth="34">
+          <div class="sat-card sat-gravity float-card" data-depth="26">
             <div class="sat-wave" aria-hidden="true">
               <svg viewBox="0 0 88 28" width="76" height="24">
-                <path d="M2 23 C14 22, 20 10, 32 14 C44 18, 54 5, 68 10 C76 13, 82 5, 86 3" fill="none" stroke="#38E8FF" stroke-width="1.8" stroke-linecap="round" />
-                <circle cx="86" cy="3" r="2.5" fill="#F5B951" />
+                <path d="M2 23 C14 22, 20 10, 32 14 C44 18, 54 5, 68 10 C76 13, 82 5, 86 3" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="86" cy="3" r="2.5" fill="var(--amber)" />
               </svg>
             </div>
             <div class="sat-gravity-copy">
@@ -232,7 +258,7 @@
     <!-- ===================================================== -->
     <!-- SECTION 02: RESUME                                    -->
     <!-- ===================================================== -->
-    <section id="resume" class="section resume-section" data-section-id="resume">
+    <section id="resume" class="section resume-section lazy-section" data-section-id="resume">
       <div class="container">
         <div class="section-head">
           <div class="section-ornament" aria-hidden="true">
@@ -326,7 +352,7 @@
           </div>
         </div>
 
-        <!-- Bento Grid: Left (Experience + Education) / Right (Skills + AI Workflow) -->
+        <!-- Bento Grid: Left (Experience + Education) / Right (Skills + Ad Buying + AI) -->
         <div class="resume-bento">
           <div class="resume-main-stack">
             <!-- Work Experience -->
@@ -570,7 +596,7 @@
     <!-- ===================================================== -->
     <!-- SECTION 03: PORTFOLIO CAROUSEL GALLERY                -->
     <!-- ===================================================== -->
-    <section id="portfolio" class="section portfolio-section" data-section-id="portfolio">
+    <section id="portfolio" class="section portfolio-section lazy-section" data-section-id="portfolio">
       <div class="container">
         <div class="section-head">
           <div class="section-ornament" aria-hidden="true">
@@ -582,7 +608,7 @@
           </div>
           <div class="section-head-row">
             <h2 class="section-title">作品集</h2>
-            <p class="section-desc">收录 <strong>54 部</strong> 精选本地视频作品，按 7 个业务与创作类目分类展示。支持悬停预览、画廊轮播与全屏高清播放。</p>
+            <p class="section-desc">收录 <strong>54 部</strong> 精选视频作品，按 7 个业务与创作类目分类展示。支持画廊轮播与点击流畅播放。</p>
           </div>
         </div>
 
@@ -609,7 +635,7 @@
             <span class="brief-dot" id="briefAccentDot"></span>
             <span class="brief-name" id="briefName">全部作品</span>
             <span class="brief-sep">·</span>
-            <span class="brief-tagline" id="briefTagline">覆盖 7 大垂类，点击任意卡片即可播放原画视频</span>
+            <span class="brief-tagline" id="briefTagline">覆盖 7 大垂类，点击任意卡片即可播放视频</span>
           </div>
           <div class="brief-counter">
             <span id="carouselCounter">01 / 54</span>
@@ -638,7 +664,7 @@
           <div class="scrubber-track" id="scrubberTrack" role="presentation">
             <div class="scrubber-thumb" id="scrubberThumb"></div>
           </div>
-          <div class="scrubber-hint">支持拖拽滑动、悬停预览、点击进入全屏播放</div>
+          <div class="scrubber-hint">支持左右滑屏、点击卡片流畅播放</div>
         </div>
 
         <!-- Grid View -->
@@ -649,7 +675,7 @@
     <!-- ===================================================== -->
     <!-- SECTION 04: CAMPAIGN DATA CASES (DISCREET UPLOAD)     -->
     <!-- ===================================================== -->
-    <section id="campaigns" class="section campaigns-section" data-section-id="campaigns">
+    <section id="campaigns" class="section campaigns-section lazy-section" data-section-id="campaigns">
       <div class="container">
         <div class="section-head">
           <div class="section-ornament" aria-hidden="true">
@@ -665,7 +691,7 @@
               <p class="section-desc" style="margin-top: 8px;">展示核心项目投放表现、转化复盘与数据截图。</p>
             </div>
 
-            <!-- Discreet, refined filter + subtle upload trigger inside this section only -->
+            <!-- Discreet filter + local-only upload button -->
             <div class="vault-inline-controls">
               <input type="file" id="quickFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden />
               <div id="campaignFilterBar" class="campaign-filters" role="group" aria-label="案例分类筛选">
@@ -686,7 +712,7 @@
           </div>
         </div>
 
-        <!-- Campaign Cards Grid (also supports drag-drop directly onto this area) -->
+        <!-- Campaign Cards Grid -->
         <div id="campaignDropRegion" class="campaign-drop-region">
           <div id="campaignGrid" class="campaign-grid"></div>
         </div>
@@ -713,7 +739,7 @@
   </footer>
 
   <!-- ===================================================== -->
-  <!-- DIALOG 1: VIDEO PLAYER LIGHTBOX                       -->
+  <!-- DIALOG 1: ROCK-SOLID CENTERED VIDEO PLAYER            -->
   <!-- ===================================================== -->
   <dialog id="videoDialog" class="cinema-dialog" closedby="any" aria-labelledby="videoDialogTitle">
     <div class="cinema-shell">
@@ -738,7 +764,16 @@
       </div>
 
       <div class="cinema-stage" id="cinemaStage">
-        <video id="cinemaPlayer" class="cinema-video" controls playsinline preload="metadata"></video>
+        <video
+          id="cinemaPlayer"
+          class="cinema-video"
+          controls
+          playsinline
+          webkit-playsinline="true"
+          x5-playsinline="true"
+          x5-video-player-type="h5"
+          preload="metadata"
+        ></video>
       </div>
 
       <div class="cinema-specs">
@@ -769,7 +804,6 @@
         <input type="hidden" id="campEditId" />
 
         <div class="form-layout">
-          <!-- Left: Image Preview & Picker -->
           <div class="form-image-col">
             <label class="image-upload-box" id="formImageBox" for="campFileInput">
               <input type="file" id="campFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden />
@@ -790,7 +824,6 @@
             </div>
           </div>
 
-          <!-- Right: Structured Fields -->
           <div class="form-fields-col">
             <div class="field-group">
               <label for="campTitle">案例标题 <em>*</em></label>
@@ -933,7 +966,7 @@
     </div>
   </dialog>
 
-  <!-- Mobile Bottom Floating Navigation -->
+  <!-- Rock-Solid Mobile Bottom Navigation -->
   <nav class="mobile-bottom-nav" aria-label="移动端快捷导航">
     <a href="#welcome" class="mobile-nav-link is-active" data-section="welcome">
       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 9.2 10 3.8l6.5 5.4V16a1 1 0 0 1-1 1h-3.8v-4.2H8.3V17H4.5a1 1 0 0 1-1-1V9.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -956,8 +989,6 @@
   <!-- Toast Notification -->
   <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/physics-bg.js?v=7"></script>
-  <script type="module" src="./js/app.js?v=7"></script>
-  <script type="module" src="./js/campaigns.js?v=7"></script>
+  <script type="module" src="./js/campaigns.js?v=9"></script>
 </body>
 </html>

@@ -1,30 +1,64 @@
-// Zero-G Interactive Antigravity Field Background
+// High-Performance Adaptive Antigravity Background (Light & Dark Theme Aware)
 const canvas = document.getElementById('gravityCanvas');
-const ctx = canvas?.getContext('2d');
+const ctx = canvas?.getContext('2d', { alpha: true });
 
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-let isPaused = reducedMotionQuery.matches;
+const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+
+let isUserPaused = reducedMotionQuery.matches;
+let isTabHidden = document.hidden;
+let isModalOpen = false;
 let rafId = 0;
 let width = 0;
 let height = 0;
 let dpr = 1;
+let isMobile = false;
 
 const pointer = { x: -9999, y: -9999, active: false };
 let particles = [];
 
+function isLightTheme() {
+  return document.documentElement.dataset.theme !== 'dark';
+}
+
+function getPalette() {
+  if (isLightTheme()) {
+    return {
+      grid: 'rgba(15, 23, 42, 0.032)',
+      hues: ['2, 132, 199', '79, 70, 229', '217, 119, 6'],
+      link: '2, 132, 199',
+      haloA: 'rgba(14, 165, 233, 0.075)',
+      haloB: 'rgba(99, 102, 241, 0.025)',
+      alphaScale: 0.72,
+    };
+  }
+  return {
+    grid: 'rgba(170, 210, 255, 0.026)',
+    hues: ['56, 232, 255', '124, 147, 255', '245, 185, 81'],
+    link: '110, 224, 255',
+    haloA: 'rgba(56, 232, 255, 0.075)',
+    haloB: 'rgba(124, 147, 255, 0.025)',
+    alphaScale: 1,
+  };
+}
+
 function createParticles() {
-  const count = Math.min(82, Math.max(36, Math.floor((width * height) / 22000)));
+  isMobile = width <= 780 || isCoarsePointer;
+  // Keep mobile particle count super light for locked 60fps scrolling
+  const count = isMobile
+    ? 20
+    : Math.min(54, Math.max(28, Math.floor((width * height) / 28000)));
+
   particles = Array.from({ length: count }, (_, idx) => {
-    const depth = 0.35 + Math.random() * 0.9;
+    const depth = 0.4 + Math.random() * 0.8;
     return {
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.24 * depth,
-      // Subtle upward antigravity drift
-      vy: -(0.12 + Math.random() * 0.34) * depth,
-      r: (0.8 + Math.random() * 1.7) * depth,
-      alpha: 0.18 + Math.random() * 0.52,
-      hue: idx % 7 === 0 ? '245, 185, 81' : idx % 3 === 0 ? '124, 147, 255' : '56, 232, 255',
+      vx: (Math.random() - 0.5) * 0.2 * depth,
+      vy: -(0.11 + Math.random() * 0.28) * depth,
+      r: (0.9 + Math.random() * 1.6) * depth,
+      alpha: 0.2 + Math.random() * 0.45,
+      hueIdx: idx % 7 === 0 ? 2 : idx % 3 === 0 ? 1 : 0,
       depth,
     };
   });
@@ -32,7 +66,7 @@ function createParticles() {
 
 function resize() {
   if (!canvas || !ctx) return;
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.5 : 2);
   width = window.innerWidth;
   height = window.innerHeight;
   canvas.width = Math.floor(width * dpr);
@@ -42,10 +76,9 @@ function resize() {
   renderStaticFrame();
 }
 
-function drawGrid() {
-  const step = 96;
-  ctx.save();
-  ctx.strokeStyle = 'rgba(170, 210, 255, 0.028)';
+function drawGrid(gridColor) {
+  const step = isMobile ? 72 : 96;
+  ctx.strokeStyle = gridColor;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = (width % step) / 2; x < width; x += step) {
@@ -57,58 +90,69 @@ function drawGrid() {
     ctx.lineTo(width, y);
   }
   ctx.stroke();
-  ctx.restore();
 }
 
-function renderStaticFrame() {
+export function renderStaticFrame() {
   if (!ctx) return;
+  const pal = getPalette();
   ctx.clearRect(0, 0, width, height);
-  drawGrid();
+  drawGrid(pal.grid);
   for (const p of particles) {
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${p.hue}, ${p.alpha})`;
+    ctx.fillStyle = `rgba(${pal.hues[p.hueIdx]}, ${(p.alpha * pal.alphaScale).toFixed(3)})`;
     ctx.fill();
   }
 }
 
-function tick() {
-  if (!ctx) return;
-  ctx.clearRect(0, 0, width, height);
-  drawGrid();
+function shouldRun() {
+  return !isUserPaused && !isTabHidden && !isModalOpen;
+}
 
-  // Soft antigravity field halo around pointer
-  if (pointer.active) {
-    const grad = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, 175);
-    grad.addColorStop(0, 'rgba(56, 232, 255, 0.08)');
-    grad.addColorStop(0.55, 'rgba(124, 147, 255, 0.03)');
-    grad.addColorStop(1, 'rgba(56, 232, 255, 0)');
+function syncLoop() {
+  cancelAnimationFrame(rafId);
+  if (shouldRun()) {
+    rafId = requestAnimationFrame(tick);
+  } else {
+    renderStaticFrame();
+  }
+}
+
+function tick() {
+  if (!ctx || !shouldRun()) return;
+  const pal = getPalette();
+  ctx.clearRect(0, 0, width, height);
+  drawGrid(pal.grid);
+
+  if (!isMobile && pointer.active) {
+    const grad = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, 165);
+    grad.addColorStop(0, pal.haloA);
+    grad.addColorStop(0.55, pal.haloB);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(pointer.x, pointer.y, 175, 0, Math.PI * 2);
+    ctx.arc(pointer.x, pointer.y, 165, 0, Math.PI * 2);
     ctx.fill();
   }
 
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
 
-    // Gentle antigravity repulsion near pointer
-    if (pointer.active) {
+    if (!isMobile && pointer.active) {
       const dx = p.x - pointer.x;
       const dy = p.y - pointer.y;
       const distSq = dx * dx + dy * dy;
-      const radius = 155;
+      const radius = 145;
       if (distSq < radius * radius && distSq > 1) {
         const dist = Math.sqrt(distSq);
-        const force = (1 - dist / radius) * 0.48;
+        const force = (1 - dist / radius) * 0.42;
         p.vx += (dx / dist) * force;
         p.vy += (dy / dist) * force;
       }
     }
 
-    // Damping back to gentle zero-g upward drift
     p.vx *= 0.97;
-    p.vy = p.vy * 0.96 - 0.011 * p.depth;
+    p.vy = p.vy * 0.96 - 0.01 * p.depth;
     p.x += p.vx;
     p.y += p.vy;
 
@@ -123,63 +167,77 @@ function tick() {
 
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${p.hue}, ${p.alpha})`;
+    ctx.fillStyle = `rgba(${pal.hues[p.hueIdx]}, ${(p.alpha * pal.alphaScale).toFixed(3)})`;
     ctx.fill();
 
-    // Subtle constellation links among nearby particles
-    for (let j = i + 1; j < particles.length; j++) {
-      const q = particles[j];
-      const dx = p.x - q.x;
-      const dy = p.y - q.y;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < 12100) {
-        const opacity = (1 - Math.sqrt(d2) / 110) * 0.11;
-        ctx.strokeStyle = `rgba(110, 224, 255, ${opacity.toFixed(3)})`;
-        ctx.lineWidth = 0.7;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(q.x, q.y);
-        ctx.stroke();
+    // Skip O(N^2) link lines on mobile for peak scroll framerate
+    if (!isMobile) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 11000) {
+          const opacity = (1 - Math.sqrt(d2) / 105) * 0.1;
+          ctx.strokeStyle = `rgba(${pal.link}, ${opacity.toFixed(3)})`;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
       }
     }
   }
 
-  if (!isPaused) {
-    rafId = requestAnimationFrame(tick);
-  }
+  rafId = requestAnimationFrame(tick);
 }
 
 export function setPhysicsPaused(paused) {
-  isPaused = paused;
-  cancelAnimationFrame(rafId);
-  if (isPaused) {
-    renderStaticFrame();
-  } else {
-    rafId = requestAnimationFrame(tick);
-  }
+  isUserPaused = paused;
+  syncLoop();
+}
+
+export function setPhysicsModalLock(locked) {
+  isModalOpen = locked;
+  syncLoop();
 }
 
 export function isPhysicsPaused() {
-  return isPaused;
+  return isUserPaused;
 }
 
 if (canvas && ctx) {
-  window.addEventListener('resize', resize, { passive: true });
+  let resizeTimer = 0;
   window.addEventListener(
-    'pointermove',
-    (e) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.active = true;
+    'resize',
+    () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 120);
     },
     { passive: true }
   );
-  window.addEventListener('pointerleave', () => {
-    pointer.active = false;
+
+  if (!isCoarsePointer) {
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      },
+      { passive: true }
+    );
+    window.addEventListener('pointerleave', () => {
+      pointer.active = false;
+    });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    isTabHidden = document.hidden;
+    syncLoop();
   });
 
   resize();
-  if (!isPaused) {
-    rafId = requestAnimationFrame(tick);
-  }
+  syncLoop();
 }

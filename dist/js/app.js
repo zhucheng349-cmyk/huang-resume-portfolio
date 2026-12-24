@@ -1,4 +1,4 @@
-import { setPhysicsPaused, isPhysicsPaused } from './physics-bg.js';
+import { setPhysicsPaused, isPhysicsPaused, setPhysicsModalLock, renderStaticFrame } from './physics-bg.js?v=9';
 
 // ============================================================================
 // SHARED TOAST HELPER
@@ -19,23 +19,53 @@ export function showToast(message, type = 'info') {
 }
 
 // ============================================================================
-// DIALOG LIGHT-DISMISS FALLBACK (FOR BROWSERS WITHOUT closedby="any")
+// DIALOG BACKDROP CLICK-TO-CLOSE & MODAL PERFORMANCE LOCK
 // ============================================================================
-function installDialogFallback() {
-  if ('closedBy' in HTMLDialogElement.prototype) return;
-  const isOutside = (e, dialog) => {
-    const r = dialog.getBoundingClientRect();
-    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-  };
+function installDialogHelpers() {
   for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
-    let pressedOutside = false;
-    dialog.addEventListener('pointerdown', (e) => {
-      pressedOutside = isOutside(e, dialog);
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
     });
-    dialog.addEventListener('pointerup', (e) => {
-      if (pressedOutside && isOutside(e, dialog)) dialog.close();
-    });
+    dialog.addEventListener('close', () => setPhysicsModalLock(false));
   }
+}
+
+// ============================================================================
+// THEME TOGGLE (LIGHT / DARK)
+// ============================================================================
+function initThemeToggle() {
+  const btn = document.getElementById('themeToggleBtn');
+  const label = document.getElementById('themeToggleLabel');
+  const metaScheme = document.querySelector('meta[name="color-scheme"]');
+  const metaThemeColor = document.getElementById('metaThemeColor');
+
+  const applyTheme = (theme, persist = false) => {
+    document.documentElement.dataset.theme = theme;
+    if (metaScheme) metaScheme.content = theme;
+    if (metaThemeColor) metaThemeColor.content = theme === 'dark' ? '#04060b' : '#f4f7fc';
+    if (label) label.textContent = theme === 'dark' ? '亮色' : '暗色';
+    if (persist) {
+      try {
+        localStorage.setItem('site-theme', theme);
+      } catch {}
+    }
+    renderStaticFrame();
+  };
+
+  const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  applyTheme(current, false);
+
+  btn?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next, true);
+    showToast(next === 'light' ? '已切换为亮色主题' : '已切换为深空暗色主题');
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'site-theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+      applyTheme(e.newValue, false);
+    }
+  });
 }
 
 // ============================================================================
@@ -109,16 +139,27 @@ function initChromeAndMotion() {
     showToast(isPhysicsPaused() ? '已暂停背景与悬浮动效' : '已开启悬浮动效');
   });
 
+  let scrollTicking = false;
   const updateScroll = () => {
+    scrollTicking = false;
     const scrollY = window.scrollY;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const pct = Math.min(1, Math.max(0, scrollY / maxScroll));
-    header?.classList.toggle('is-scrolled', scrollY > 42);
+    header?.classList.toggle('is-scrolled', scrollY > 36);
     if (progressBar) {
       progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
     }
   };
-  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateScroll);
+      }
+    },
+    { passive: true }
+  );
   updateScroll();
 
   // Active navigation link observer
@@ -338,6 +379,7 @@ function renderPortfolioItems() {
 }
 
 function attachHoverPreviews(container) {
+  if (window.matchMedia('(pointer: coarse)').matches) return;
   let hoverTimer = null;
   const stopVideo = (video) => {
     if (!video) return;
@@ -392,6 +434,7 @@ function syncCarouselFocus() {
 
   const supportsViewTimeline = CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
   const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const isCoarse = window.matchMedia('(pointer: coarse)').matches;
 
   slides.forEach((slide, idx) => {
     const rect = slide.getBoundingClientRect();
@@ -401,8 +444,8 @@ function syncCarouselFocus() {
       closestDist = dist;
       closestIdx = idx;
     }
-    // JS fallback scaling if browser lacks native CSS Scroll-Driven Animations
-    if (!supportsViewTimeline && allowMotion) {
+    // JS fallback scaling only for desktop fine pointers when native view-timeline is missing
+    if (!supportsViewTimeline && allowMotion && !isCoarse) {
       const norm = Math.min(1, dist / (trackRect.width * 0.55));
       slide.style.transform = `scale(${(1.03 - norm * 0.16).toFixed(3)})`;
       slide.style.opacity = (1 - norm * 0.42).toFixed(3);
@@ -527,6 +570,12 @@ function loadDialogVideo(index) {
   document.getElementById('videoSpecFile').textContent = `文件: ${item.filename}`;
 
   if (cinemaPlayer) {
+    // Lock exact aspect-ratio BEFORE loading metadata so video never jumps position on mobile/WebView
+    if (item.width && item.height) {
+      cinemaPlayer.style.aspectRatio = `${item.width} / ${item.height}`;
+    } else {
+      cinemaPlayer.style.aspectRatio = '';
+    }
     cinemaPlayer.poster = resolvePosterSrc(item);
     cinemaPlayer.src = resolveMediaSrc(item);
     cinemaPlayer.play().catch(() => {});
@@ -536,6 +585,7 @@ function loadDialogVideo(index) {
 function openVideoDialog(listIndex) {
   if (!videoDialog) return;
   setCarouselAutoPlay(false);
+  setPhysicsModalLock(true);
   loadDialogVideo(listIndex);
   if (!videoDialog.open) {
     videoDialog.showModal();
@@ -705,7 +755,8 @@ async function loadPortfolio() {
 // ============================================================================
 // BOOTSTRAP
 // ============================================================================
-installDialogFallback();
+installDialogHelpers();
+initThemeToggle();
 initPreloader();
 initChromeAndMotion();
 initPortfolioEvents();

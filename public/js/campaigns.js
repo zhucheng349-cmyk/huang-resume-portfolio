@@ -1,4 +1,4 @@
-import { showToast } from './app.js';
+import { showToast } from './app.js?v=9';
 
 // ============================================================================
 // CAMPAIGN DATA CASES — DISCREET UPLOAD & LOCAL PERSISTENT STORAGE
@@ -252,12 +252,12 @@ function renderCampaigns() {
             <svg viewBox="0 0 260 96" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="grad-${bp.slotCode}" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="rgba(56,232,255,0.24)" />
-                  <stop offset="100%" stop-color="rgba(56,232,255,0)" />
+                  <stop offset="0%" stop-color="rgba(14,165,233,0.28)" />
+                  <stop offset="100%" stop-color="rgba(14,165,233,0)" />
                 </linearGradient>
               </defs>
               <path d="${bp.chartPath} L256 96 L4 96 Z" fill="url(#grad-${bp.slotCode})" />
-              <path d="${bp.chartPath}" fill="none" stroke="#38E8FF" stroke-width="1.8" stroke-linecap="round" />
+              <path d="${bp.chartPath}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
             </svg>
             <span class="blueprint-overlay-cta">导入数据截图</span>
           </div>
@@ -284,12 +284,12 @@ function renderCampaigns() {
             <svg viewBox="0 0 260 96" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="grad-${bp.slotCode}" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="rgba(56,232,255,0.24)" />
-                  <stop offset="100%" stop-color="rgba(56,232,255,0)" />
+                  <stop offset="0%" stop-color="rgba(14,165,233,0.28)" />
+                  <stop offset="100%" stop-color="rgba(14,165,233,0)" />
                 </linearGradient>
               </defs>
               <path d="${bp.chartPath} L256 96 L4 96 Z" fill="url(#grad-${bp.slotCode})" />
-              <path d="${bp.chartPath}" fill="none" stroke="#38E8FF" stroke-width="1.8" stroke-linecap="round" />
+              <path d="${bp.chartPath}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
             </svg>
           </div>
           <div class="blueprint-body">
